@@ -21,6 +21,10 @@ export const CLI_PROFILES: Record<string, CliProfile> = {
       '--print',
       '--force',
       '--trust',
+      // Docker cannot start Cursor's own sandbox. The container is the boundary.
+      ...(process.env.AI_SANDBOX === 'disabled'
+        ? ['--sandbox', 'disabled']
+        : []),
       '--workspace',
       workspace,
       prompt,

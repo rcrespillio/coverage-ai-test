@@ -80,6 +80,21 @@ function readDependencies(
   return { ...pkg.dependencies, ...pkg.devDependencies };
 }
 
+async function installProjectDependencies(directory: string): Promise<void> {
+  if (existsSync(join(directory, 'node_modules', '.package-lock.json'))) {
+    return;
+  }
+  const args = existsSync(join(directory, 'package-lock.json'))
+    ? ['ci', '--ignore-scripts']
+    : ['install', '--ignore-scripts'];
+  await runCommand({
+    command: 'npm',
+    args,
+    cwd: directory,
+    timeoutMs: INSTALL_TIMEOUT_MS,
+  });
+}
+
 const TOOL_PACKAGES = ['vitest', '@vitest'] as const;
 const SKIP_WALK = new Set([
   'node_modules',
@@ -99,13 +114,17 @@ async function runWithPrivateVitest(
   const vitestBin = join(toolsDir, 'node_modules', 'vitest', 'vitest.mjs');
   if (!existsSync(vitestBin)) {
     mkdirSync(toolsDir, { recursive: true });
+    // A package.json keeps npm from installing into the backend itself.
+    writeFileSync(
+      join(toolsDir, 'package.json'),
+      JSON.stringify({ name: 'coverage-tools', private: true }),
+    );
     await runCommand({
       command: 'npm',
       args: [
         'install',
         'vitest@3',
         '@vitest/coverage-v8@3',
-        '--no-save',
         '--no-package-lock',
       ],
       cwd: toolsDir,
@@ -113,6 +132,7 @@ async function runWithPrivateVitest(
     });
   }
 
+  await installProjectDependencies(directory);
   rmSync(join(directory, 'coverage', 'coverage-summary.json'), { force: true });
   const nodeModules = join(directory, 'node_modules');
   mkdirSync(nodeModules, { recursive: true });

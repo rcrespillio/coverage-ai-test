@@ -6,6 +6,8 @@ services:
       NODE_ENV: production
       PORT: "3000"
       SQLITE_PATH: /app/data/app.sqlite
+      # Cursor's sandbox cannot start under Docker's default seccomp profile.
+      AI_SANDBOX: disabled
     volumes:
       - coverage-data:/app/data
     ports:

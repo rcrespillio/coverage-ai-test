@@ -71,7 +71,7 @@ npm run docker:up
 - Dashboard: http://localhost:8080 (`/api` va al backend)
 - API: http://localhost:3000
 
-`npm run docker:down` para pararlos. SQLite y los clones quedan en el volumen `coverage-data`. La CLI de IA tiene que estar disponible dentro del contenedor del backend si vas a generar tests desde Docker.
+`npm run docker:down` para pararlos. SQLite y los clones quedan en el volumen `coverage-data`. La imagen del backend ya trae `agent`, `claude` y `codex`. Para generar tests desde Docker alcanza con la clave del `.env`. En ese contenedor el sandbox de Cursor queda apagado, porque ahí el límite es el propio contenedor.
 
 Al arrancar, el backend encola un escaneo. El dashboard muestra el porcentaje por archivo, el progreso de los jobs y el enlace al pull request. “Escanear” y “Mejorar” vuelven a consultar `/api` cada 2 s mientras hay trabajo en curso.
 
